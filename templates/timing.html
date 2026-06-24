@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Timing - Naughty 55{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header animate-fade-in-up">
+        <h1 class="page-title">Bus Timetable</h1>
+        <p class="page-subtitle">Stopwise morning schedule - Naughty 55</p>
+    </div>
+
+    <div class="glass-card animate-fade-in-up" style="max-width: 700px; margin: 0 auto 40px; padding: 0; overflow: hidden;">
+        <div class="table-wrapper">
+            <table class="table-modern">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Stop Name</th>
+                        <th>Time</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for stop in stops %}
+                    <tr>
+                        <td><span class="stop-number">{{ stop.stop_number }}</span></td>
+                        <td>{{ stop.stop_name }}</td>
+                        <td><span class="time-badge">{{ stop.arrival_time }}</span></td>
+                    </tr>
+                    {% endfor %}
+                    {% if not stops %}
+                    <tr>
+                        <td colspan="3" style="text-align: center; padding: 40px; color: var(--text-muted);">No stops registered yet.</td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="grid-2" style="max-width: 700px; margin: 0 auto;">
+        <div class="glass-card animate-fade-in-up stagger-1" style="text-align: center;">
+            <span style="font-size: 2.5rem; display: block; margin-bottom: 12px;">&#x1F305;</span>
+            <h3 style="font-family: var(--font-heading); margin-bottom: 8px; color: var(--amber-400);">Morning Trips</h3>
+            <p style="color: var(--text-secondary); font-size: 1.1rem;">{{ morning_trips }}</p>
+        </div>
+        <div class="glass-card animate-fade-in-up stagger-2" style="text-align: center;">
+            <span style="font-size: 2.5rem; display: block; margin-bottom: 12px;">&#x1F306;</span>
+            <h3 style="font-family: var(--font-heading); margin-bottom: 8px; color: var(--cyan-400);">Evening Trips</h3>
+            <p style="color: var(--text-secondary); font-size: 1.1rem;">{{ evening_trips }}</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

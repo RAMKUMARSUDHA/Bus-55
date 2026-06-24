@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Contact - Naughty 55{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header animate-fade-in-up">
+        <h1 class="page-title">Contact Us</h1>
+        <p class="page-subtitle">Get in touch with the Naughty 55 bus team</p>
+    </div>
+
+    <div class="grid-3">
+        {% for contact in contacts %}
+        <div class="contact-card animate-fade-in-up" style="animation-delay: {{ 0.05 * loop.index + 0.05 }}s;">
+            <div class="contact-avatar">{{ contact.avatar or '👤' }}</div>
+            <h3 class="contact-name">{{ contact.name }}</h3>
+            <p class="contact-role">{{ contact.role }}</p>
+            {% if contact.phone %}
+            <div class="contact-detail">
+                &#x1F4F1; <a href="tel:{{ contact.phone }}">{{ contact.phone }}</a>
+            </div>
+            {% endif %}
+            {% if contact.email %}
+            <div class="contact-detail">
+                &#x2709; <a href="mailto:{{ contact.email }}">{{ contact.email }}</a>
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+        {% if not contacts %}
+        <div class="glass-card" style="grid-column: 1 / -1; text-align: center; padding: 40px; color: var(--text-muted); width: 100%;">
+            No contacts listed yet.
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

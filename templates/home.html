@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Naughty 55{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="welcome-section animate-fade-in-up">
+        <span class="welcome-bus-emoji">&#x1F68D;</span>
+        <h1 class="welcome-title">Welcome, {{ session.get('fullname', 'Student') }}!</h1>
+        <p class="welcome-subtitle">Naughty 55 - College Bus Information Dashboard</p>
+    </div>
+
+    <div class="grid-3" style="margin-bottom: 40px;">
+        <a href="{{ url_for('route_page') }}" class="info-card route-card animate-fade-in-up stagger-1">
+            <span class="info-card-icon">&#x1F5FA;</span>
+            <h3 class="info-card-title">Bus Route</h3>
+            <p class="info-card-text">
+                {% if stops %}
+                    {{ stops[0].stop_name }} to {{ stops[-1].stop_name }}<br>{{ stops|length }} stops along the way
+                {% else %}
+                    Route Info Unavailable
+                {% endif %}
+            </p>
+        </a>
+        <a href="{{ url_for('timing') }}" class="info-card timing-card animate-fade-in-up stagger-2">
+            <span class="info-card-icon">&#x1F550;</span>
+            <h3 class="info-card-title">Timing</h3>
+            <p class="info-card-text">
+                Morning: {{ morning_trips }}<br>Evening: {{ evening_trips }}
+            </p>
+        </a>
+        <a href="{{ url_for('contact') }}" class="info-card contact-card-link animate-fade-in-up stagger-3">
+            <span class="info-card-icon">&#x1F4DE;</span>
+            <h3 class="info-card-title">Contact</h3>
+            <p class="info-card-text">
+                {% if driver %}
+                    Driver: {{ driver.name }}<br>{{ driver.phone }}
+                {% else %}
+                    Driver Info Unavailable
+                {% endif %}
+            </p>
+        </a>
+    </div>
+
+    {% if not is_admin %}
+    <div class="glass-card animate-fade-in-up stagger-4" style="max-width: 700px; margin: 0 auto 60px;">
+        <h2 class="section-title">
+            <span>&#x1F4DD;</span> Complaint Box
+        </h2>
+        <form action="{{ url_for('submit_complaint') }}" method="post">
+            <div class="form-group">
+                <label class="form-label" for="complaint-name">Your Name</label>
+                <input type="text" id="complaint-name" name="name" class="form-input" placeholder="Enter your name" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="complaint-text">Your Complaint</label>
+                <textarea id="complaint-text" name="complaint" class="form-textarea" placeholder="Describe your complaint or suggestion..." required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Submit Complaint</button>
+        </form>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
