@@ -1,0 +1,6 @@
+Flask==3.1.1
+pymongo[srv]==4.12.1
+bcrypt==4.3.0
+twilio==9.6.2
+python-dotenv==1.1.0
+gunicorn==23.0.0

@@ -1,0 +1,574 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Panel - Naughty 55{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Tab Styling */
+    .admin-tabs {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 30px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        padding-bottom: 10px;
+        flex-wrap: wrap;
+    }
+    .tab-btn {
+        background: transparent;
+        border: 1px solid transparent;
+        color: var(--text-secondary);
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-family: var(--font-heading);
+    }
+    .tab-btn:hover {
+        color: var(--text-primary);
+        background: rgba(255, 255, 255, 0.05);
+    }
+    .tab-btn.active {
+        color: var(--blue-400);
+        background: rgba(59, 130, 246, 0.1);
+        border-color: rgba(59, 130, 246, 0.3);
+    }
+    .tab-content {
+        display: none;
+    }
+    .tab-content.active {
+        display: block;
+    }
+    
+    /* Layout & Forms */
+    .grid-2-resp {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 30px;
+    }
+    @media (max-width: 992px) {
+        .grid-2-resp {
+            grid-template-columns: 1fr;
+        }
+    }
+    .form-inline {
+        display: flex;
+        gap: 16px;
+        align-items: flex-end;
+    }
+    @media (max-width: 768px) {
+        .form-inline {
+            flex-direction: column;
+            align-items: stretch;
+        }
+    }
+    .admin-action-btn {
+        padding: 6px 14px;
+        font-size: 0.85rem;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 600;
+        border: 1px solid transparent;
+        transition: all 0.2s ease;
+    }
+    .btn-edit-action {
+        background: rgba(59, 130, 246, 0.1);
+        color: var(--blue-400);
+        border-color: rgba(59, 130, 246, 0.2);
+    }
+    .btn-edit-action:hover {
+        background: var(--blue-400);
+        color: white;
+    }
+    
+    /* Modal Backdrop & Card */
+    .modal-backdrop {
+        display: none;
+        position: fixed;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: rgba(10, 22, 40, 0.8);
+        backdrop-filter: blur(8px);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        padding: 20px;
+    }
+    .modal-backdrop.active {
+        display: flex;
+        opacity: 1;
+    }
+    .modal-card {
+        background: rgba(17, 34, 64, 0.95);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 16px;
+        padding: 30px;
+        width: 100%;
+        max-width: 500px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+        animation: modalSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes modalSlideUp {
+        from { transform: translateY(30px); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header animate-fade-in-up">
+        <h1 class="page-title">Admin Panel</h1>
+        <p class="page-subtitle">Manage college bus resources and users</p>
+    </div>
+
+    <!-- Stats Cards (Always Visible) -->
+    <div class="grid-4" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 40px;">
+        <div class="glass-card animate-fade-in-up stagger-1" style="text-align: center; padding: 24px;">
+            <span style="font-size: 2rem; display: block; margin-bottom: 8px;">👥</span>
+            <p style="font-size: 2rem; font-weight: 800; font-family: var(--font-heading); color: var(--blue-400); margin-bottom: 4px;">{{ stats.total_users }}</p>
+            <p style="color: var(--text-secondary); font-size: 0.85rem;">Total Users</p>
+        </div>
+        <div class="glass-card animate-fade-in-up stagger-2" style="text-align: center; padding: 24px;">
+            <span style="font-size: 2rem; display: block; margin-bottom: 8px;">📝</span>
+            <p style="font-size: 2rem; font-weight: 800; font-family: var(--font-heading); color: var(--cyan-400); margin-bottom: 4px;">{{ stats.total_complaints }}</p>
+            <p style="color: var(--text-secondary); font-size: 0.85rem;">Total Complaints</p>
+        </div>
+        <div class="glass-card animate-fade-in-up stagger-3" style="text-align: center; padding: 24px;">
+            <span style="font-size: 2rem; display: block; margin-bottom: 8px;">⌛</span>
+            <p style="font-size: 2rem; font-weight: 800; font-family: var(--font-heading); color: var(--amber-400); margin-bottom: 4px;">{{ stats.pending }}</p>
+            <p style="color: var(--text-secondary); font-size: 0.85rem;">Pending</p>
+        </div>
+        <div class="glass-card animate-fade-in-up stagger-4" style="text-align: center; padding: 24px;">
+            <span style="font-size: 2rem; display: block; margin-bottom: 8px;">✅</span>
+            <p style="font-size: 2rem; font-weight: 800; font-family: var(--font-heading); color: var(--emerald-400); margin-bottom: 4px;">{{ stats.resolved }}</p>
+            <p style="color: var(--text-secondary); font-size: 0.85rem;">Resolved</p>
+        </div>
+    </div>
+
+    <!-- Tabs Header -->
+    <div class="admin-tabs animate-fade-in-up">
+        <button class="tab-btn active" onclick="switchTab(event, 'complaints-users')">📝 Complaints & Users</button>
+        <button class="tab-btn" onclick="switchTab(event, 'route-timings')">📍 Route & Timings</button>
+        <button class="tab-btn" onclick="switchTab(event, 'contacts')">📞 Contacts</button>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- TAB 1: Complaints & Users -->
+    <!-- ============================================== -->
+    <div id="complaints-users" class="tab-content active">
+        <!-- Registered Users Section -->
+        <div class="glass-card animate-fade-in-up" style="margin-bottom: 40px; padding: 0; overflow: hidden;">
+            <div style="padding: 24px 28px 16px;">
+                <h2 class="section-title" style="margin-bottom: 0;">
+                    <span>👥</span> Registered Users
+                </h2>
+            </div>
+            <div class="table-wrapper">
+                <table class="table-modern">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Full Name</th>
+                            <th>Email</th>
+                            <th>Registered</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in users %}
+                        <tr>
+                            <td><span class="stop-number">{{ loop.index }}</span></td>
+                            <td style="font-weight: 600;">{{ user.fullname }}</td>
+                            <td>{{ user.email }}</td>
+                            <td>
+                                {% if user.created_at %}
+                                    {{ user.created_at.strftime('%b %d, %Y') }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if user.email == admin_email %}
+                                    <span style="color: var(--amber-400); font-size: 0.85rem; font-weight: 600;">ADMIN</span>
+                                {% else %}
+                                    <form action="{{ url_for('delete_user') }}" method="post" style="display: inline;" onsubmit="return confirm('Delete user {{ user.email }}?');">
+                                        <input type="hidden" name="email" value="{{ user.email }}">
+                                        <button type="submit" class="btn-delete">Delete</button>
+                                    </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        {% if not users %}
+                        <tr>
+                            <td colspan="5" style="text-align: center; padding: 40px; color: var(--text-muted);">No users registered yet</td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- All Complaints Section -->
+        <div class="glass-card animate-fade-in-up" style="margin-bottom: 60px; padding: 0; overflow: hidden;">
+            <div style="padding: 24px 28px 16px;">
+                <h2 class="section-title" style="margin-bottom: 0;">
+                    <span>📝</span> All Complaints
+                </h2>
+            </div>
+            <div class="table-wrapper">
+                <table class="table-modern">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Name</th>
+                            <th>Complaint</th>
+                            <th>Submitted By</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in complaints %}
+                        <tr>
+                            <td><span class="stop-number">{{ loop.index }}</span></td>
+                            <td style="font-weight: 600;">{{ c.name }}</td>
+                            <td style="max-width: 250px;">{{ c.complaint[:80] }}{% if c.complaint|length > 80 %}...{% endif %}</td>
+                            <td style="font-size: 0.85rem;">{{ c.submitted_by }}</td>
+                            <td style="white-space: nowrap;">
+                                {% if c.created_at %}
+                                    {{ c.created_at.strftime('%b %d, %Y') }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="complaint-status {{ c.status|lower if c.status else 'pending' }}">
+                                    ● {{ c.status or 'Pending' }}
+                                </span>
+                            </td>
+                            <td>
+                                <form action="{{ url_for('update_complaint_status') }}" method="post" style="display: flex; gap: 8px; align-items: center;">
+                                    <input type="hidden" name="complaint_id" value="{{ c.id or c._id }}">
+                                    <select name="status" class="admin-select">
+                                        <option value="Pending" {% if c.status == 'Pending' %}selected{% endif %}>Pending</option>
+                                        <option value="Resolved" {% if c.status == 'Resolved' %}selected{% endif %}>Resolved</option>
+                                        <option value="In Progress" {% if c.status == 'In Progress' %}selected{% endif %}>In Progress</option>
+                                        <option value="Rejected" {% if c.status == 'Rejected' %}selected{% endif %}>Rejected</option>
+                                    </select>
+                                    <button type="submit" class="btn-update">Update</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        {% if not complaints %}
+                        <tr>
+                            <td colspan="7" style="text-align: center; padding: 40px; color: var(--text-muted);">No complaints submitted yet</td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- TAB 2: Route & Timings -->
+    <!-- ============================================== -->
+    <div id="route-timings" class="tab-content">
+        <!-- Edit Trip Settings Card -->
+        <div class="glass-card animate-fade-in-up" style="margin-bottom: 30px; padding: 24px;">
+            <h2 class="section-title" style="margin-bottom: 16px;">🌅 Bus Trip Settings</h2>
+            <form action="{{ url_for('update_trip_settings') }}" method="post" class="form-inline">
+                <div class="form-group" style="flex: 1; margin-bottom: 0;">
+                    <label class="form-label" for="morning_trips">Morning Trips Summary</label>
+                    <input type="text" id="morning_trips" name="morning_trips" class="form-input" value="{{ morning_trips }}" required>
+                </div>
+                <div class="form-group" style="flex: 1; margin-bottom: 0;">
+                    <label class="form-label" for="evening_trips">Evening Trips Summary</label>
+                    <input type="text" id="evening_trips" name="evening_trips" class="form-input" value="{{ evening_trips }}" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="height: 42px; padding: 0 24px;">Update Settings</button>
+            </form>
+        </div>
+
+        <div class="grid-2-resp" style="margin-bottom: 60px;">
+            <!-- Route Stops List -->
+            <div class="glass-card" style="padding: 0; overflow: hidden;">
+                <div style="padding: 24px 28px 16px;">
+                    <h2 class="section-title" style="margin-bottom: 0;">📍 Route Stops & Timings</h2>
+                </div>
+                <div class="table-wrapper">
+                    <table class="table-modern">
+                        <thead>
+                            <tr>
+                                <th>Sequence</th>
+                                <th>Stop Name</th>
+                                <th>Arrival Time</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for stop in stops %}
+                            <tr>
+                                <td><span class="stop-number">{{ stop.stop_number }}</span></td>
+                                <td style="font-weight: 600;">{{ stop.stop_name }}</td>
+                                <td><span class="time-badge">{{ stop.arrival_time }}</span></td>
+                                <td>
+                                    <div style="display: flex; gap: 8px;">
+                                        <button class="admin-action-btn btn-edit-action" onclick="openEditStopModal('{{ stop.id or stop._id }}', '{{ stop.stop_number }}', '{{ stop.stop_name }}', '{{ stop.arrival_time }}')">Edit</button>
+                                        <form action="{{ url_for('delete_stop') }}" method="post" style="display: inline;" onsubmit="return confirm('Delete stop {{ stop.stop_name }}?');">
+                                            <input type="hidden" name="stop_id" value="{{ stop.id or stop._id }}">
+                                            <button type="submit" class="btn-delete" style="padding: 6px 12px; font-size: 0.85rem; border-radius: 6px;">Delete</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                            {% if not stops %}
+                            <tr>
+                                <td colspan="4" style="text-align: center; padding: 40px; color: var(--text-muted);">No stops registered yet</td>
+                            </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Add Stop Card -->
+            <div class="glass-card" style="padding: 24px; height: fit-content;">
+                <h2 class="section-title">➕ Add Route Stop</h2>
+                <form action="{{ url_for('add_stop') }}" method="post">
+                    <div class="form-group">
+                        <label class="form-label" for="add-stop-num">Stop Number (Sequence)</label>
+                        <input type="number" id="add-stop-num" name="stop_number" class="form-input" placeholder="e.g. 11" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="add-stop-name">Stop Name</label>
+                        <input type="text" id="add-stop-name" name="stop_name" class="form-input" placeholder="e.g. Mettupalayam" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="add-stop-time">Arrival Time</label>
+                        <input type="text" id="add-stop-time" name="arrival_time" class="form-input" placeholder="e.g. 08:15" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Add Stop</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- TAB 3: Contacts -->
+    <!-- ============================================== -->
+    <div id="contacts" class="tab-content">
+        <div class="grid-2-resp" style="margin-bottom: 60px;">
+            <!-- Contacts List -->
+            <div class="glass-card" style="padding: 0; overflow: hidden;">
+                <div style="padding: 24px 28px 16px;">
+                    <h2 class="section-title" style="margin-bottom: 0;">📞 Contact Cards</h2>
+                </div>
+                <div class="table-wrapper">
+                    <table class="table-modern">
+                        <thead>
+                            <tr>
+                                <th>Order</th>
+                                <th>Avatar</th>
+                                <th>Name</th>
+                                <th>Role</th>
+                                <th>Phone</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for contact in contacts %}
+                            <tr>
+                                <td><span class="stop-number">{{ contact.order_num }}</span></td>
+                                <td style="font-size: 1.5rem;">{{ contact.avatar }}</td>
+                                <td style="font-weight: 600;">{{ contact.name }}</td>
+                                <td><span style="color: var(--cyan-400); font-weight: 500;">{{ contact.role }}</span></td>
+                                <td>{{ contact.phone }}</td>
+                                <td>
+                                    <div style="display: flex; gap: 8px;">
+                                        <button class="admin-action-btn btn-edit-action" onclick="openEditContactModal('{{ contact.id or contact._id }}', '{{ contact.order_num }}', '{{ contact.avatar }}', '{{ contact.name }}', '{{ contact.role }}', '{{ contact.phone }}', '{{ contact.email }}')">Edit</button>
+                                        <form action="{{ url_for('delete_contact') }}" method="post" style="display: inline;" onsubmit="return confirm('Delete contact {{ contact.name }}?');">
+                                            <input type="hidden" name="contact_id" value="{{ contact.id or contact._id }}">
+                                            <button type="submit" class="btn-delete" style="padding: 6px 12px; font-size: 0.85rem; border-radius: 6px;">Delete</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                            {% if not contacts %}
+                            <tr>
+                                <td colspan="6" style="text-align: center; padding: 40px; color: var(--text-muted);">No contacts registered yet</td>
+                            </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Add Contact Card -->
+            <div class="glass-card" style="padding: 24px; height: fit-content;">
+                <h2 class="section-title">➕ Add Contact</h2>
+                <form action="{{ url_for('add_contact') }}" method="post">
+                    <div class="form-group">
+                        <label class="form-label" for="add-con-order">Display Order</label>
+                        <input type="number" id="add-con-order" name="order_num" class="form-input" placeholder="e.g. 4" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="add-con-avatar">Avatar (Emoji)</label>
+                        <input type="text" id="add-con-avatar" name="avatar" class="form-input" placeholder="e.g. 🚌 or 👤" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="add-con-name">Full Name</label>
+                        <input type="text" id="add-con-name" name="name" class="form-input" placeholder="e.g. Mr. John Doe" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="add-con-role">Role</label>
+                        <input type="text" id="add-con-role" name="role" class="form-input" placeholder="e.g. Bus Co-ordinator" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="add-con-phone">Phone Number</label>
+                        <input type="text" id="add-con-phone" name="phone" class="form-input" placeholder="e.g. +91 9876543210" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="add-con-email">Email Address</label>
+                        <input type="email" id="add-con-email" name="email" class="form-input" placeholder="e.g. test@naughty55.com" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Add Contact</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================== -->
+<!-- MODALS -->
+<!-- ============================================== -->
+
+<!-- Edit Stop Modal -->
+<div id="editStopModal" class="modal-backdrop">
+    <div class="modal-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h3 style="margin: 0; font-family: var(--font-heading);">✏️ Edit Route Stop</h3>
+            <button onclick="closeModal('editStopModal')" style="background:transparent; border:none; color:var(--text-secondary); font-size:1.5rem; cursor:pointer;">&times;</button>
+        </div>
+        <form action="{{ url_for('edit_stop') }}" method="post">
+            <input type="hidden" id="edit-stop-id" name="stop_id">
+            <div class="form-group">
+                <label class="form-label" for="edit-stop-num">Stop Number (Sequence)</label>
+                <input type="number" id="edit-stop-num" name="stop_number" class="form-input" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="edit-stop-name">Stop Name</label>
+                <input type="text" id="edit-stop-name" name="stop_name" class="form-input" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="edit-stop-time">Arrival Time</label>
+                <input type="text" id="edit-stop-time" name="arrival_time" class="form-input" required>
+            </div>
+            <div style="display: flex; gap: 12px; margin-top: 20px;">
+                <button type="button" class="btn btn-outline" style="flex: 1;" onclick="closeModal('editStopModal')">Cancel</button>
+                <button type="submit" class="btn btn-primary" style="flex: 1;">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Edit Contact Modal -->
+<div id="editContactModal" class="modal-backdrop">
+    <div class="modal-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h3 style="margin: 0; font-family: var(--font-heading);">✏️ Edit Contact</h3>
+            <button onclick="closeModal('editContactModal')" style="background:transparent; border:none; color:var(--text-secondary); font-size:1.5rem; cursor:pointer;">&times;</button>
+        </div>
+        <form action="{{ url_for('edit_contact') }}" method="post">
+            <input type="hidden" id="edit-contact-id" name="contact_id">
+            <div class="form-group">
+                <label class="form-label" for="edit-con-order">Display Order</label>
+                <input type="number" id="edit-con-order" name="order_num" class="form-input" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="edit-con-avatar">Avatar (Emoji)</label>
+                <input type="text" id="edit-con-avatar" name="avatar" class="form-input" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="edit-con-name">Full Name</label>
+                <input type="text" id="edit-con-name" name="name" class="form-input" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="edit-con-role">Role</label>
+                <input type="text" id="edit-con-role" name="role" class="form-input" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="edit-con-phone">Phone Number</label>
+                <input type="text" id="edit-con-phone" name="phone" class="form-input" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="edit-con-email">Email Address</label>
+                <input type="email" id="edit-con-email" name="email" class="form-input" required>
+            </div>
+            <div style="display: flex; gap: 12px; margin-top: 20px;">
+                <button type="button" class="btn btn-outline" style="flex: 1;" onclick="closeModal('editContactModal')">Cancel</button>
+                <button type="submit" class="btn btn-primary" style="flex: 1;">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function switchTab(evt, tabId) {
+        // Toggle tab buttons
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        evt.currentTarget.classList.add('active');
+        
+        // Toggle content sections
+        document.querySelectorAll('.tab-content').forEach(content => {
+            content.classList.remove('active');
+        });
+        document.getElementById(tabId).classList.add('active');
+    }
+
+    function openEditStopModal(id, number, name, time) {
+        document.getElementById('edit-stop-id').value = id;
+        document.getElementById('edit-stop-num').value = number;
+        document.getElementById('edit-stop-name').value = name;
+        document.getElementById('edit-stop-time').value = time;
+        
+        const modal = document.getElementById('editStopModal');
+        modal.classList.add('active');
+    }
+
+    function openEditContactModal(id, order, avatar, name, role, phone, email) {
+        document.getElementById('edit-contact-id').value = id;
+        document.getElementById('edit-con-order').value = order;
+        document.getElementById('edit-con-avatar').value = avatar;
+        document.getElementById('edit-con-name').value = name;
+        document.getElementById('edit-con-role').value = role;
+        document.getElementById('edit-con-phone').value = phone;
+        document.getElementById('edit-con-email').value = email;
+        
+        const modal = document.getElementById('editContactModal');
+        modal.classList.add('active');
+    }
+
+    function closeModal(modalId) {
+        document.getElementById(modalId).classList.remove('active');
+    }
+
+    // Close modal when clicking outside the card
+    window.onclick = function(event) {
+        if (event.target.classList.contains('modal-backdrop')) {
+            event.target.classList.remove('active');
+        }
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Route - Naughty 55{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header animate-fade-in-up">
+        <h1 class="page-title">Bus Route</h1>
+        <p class="page-subtitle">Chikkarasampalayam to College - All stops along the way</p>
+    </div>
+
+    <div class="timeline">
+        {% for stop in stops %}
+        <div class="timeline-item" style="animation-delay: {{ 0.05 * loop.index + 0.05 }}s;">
+            <div class="timeline-dot"></div>
+            <div class="timeline-content">
+                <span class="timeline-stop">
+                    <span class="timeline-number">{{ stop.stop_number }}</span> {{ stop.stop_name }}
+                </span>
+            </div>
+        </div>
+        {% endfor %}
+        {% if not stops %}
+        <div class="glass-card" style="text-align: center; padding: 40px; color: var(--text-muted); width: 100%;">
+            No stops registered yet.
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

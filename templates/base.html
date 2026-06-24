@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Naughty 55 - College Bus Route Information System">
+    <title>{% block title %}Naughty 55{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="{{ url_for('admin_panel') if is_admin else url_for('home') }}" class="nav-brand">
+                <span class="nav-brand-icon">&#x1F68D;</span> NAUGHTY 55
+            </a>
+            <button class="nav-toggle" onclick="toggleNav()" aria-label="Toggle navigation">&#9776;</button>
+            <ul class="nav-links" id="navLinks">
+                {% if is_admin %}
+                <li><a href="{{ url_for('admin_panel') }}" class="nav-link admin-link {% if request.endpoint == 'admin_panel' %}active{% endif %}">Home</a></li>
+                {% else %}
+                <li><a href="{{ url_for('home') }}" class="nav-link {% if request.endpoint == 'home' %}active{% endif %}">Home</a></li>
+                {% endif %}
+                <li><a href="{{ url_for('route_page') }}" class="nav-link {% if request.endpoint == 'route_page' %}active{% endif %}">Route</a></li>
+                <li><a href="{{ url_for('timing') }}" class="nav-link {% if request.endpoint == 'timing' %}active{% endif %}">Timing</a></li>
+                <li><a href="{{ url_for('contact') }}" class="nav-link {% if request.endpoint == 'contact' %}active{% endif %}">Contact</a></li>
+                {% if not is_admin %}
+                <li><a href="{{ url_for('my_complaints') }}" class="nav-link {% if request.endpoint == 'my_complaints' %}active{% endif %}">My Complaints</a></li>
+                {% endif %}
+                <li><a href="{{ url_for('logout') }}" class="nav-link logout-link">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-container" id="flashContainer">
+        {% for category, message in messages %}
+        <div class="flash flash-{{ category }}">
+            <span>{{ message }}</span>
+            <button class="flash-close" onclick="this.parentElement.remove()">&times;</button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2025 Naughty 55 - College Bus Information System. All rights reserved.</p>
+    </footer>
+
+    <script>
+        function toggleNav() {
+            document.getElementById('navLinks').classList.toggle('active');
+        }
+        setTimeout(function() {
+            var flashes = document.querySelectorAll('.flash');
+            flashes.forEach(function(flash) {
+                flash.style.opacity = '0';
+                flash.style.transform = 'translateX(100px)';
+                setTimeout(function() { flash.remove(); }, 400);
+            });
+        }, 5000);
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

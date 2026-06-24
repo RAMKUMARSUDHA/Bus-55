@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}My Complaints - Naughty 55{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header animate-fade-in-up">
+        <h1 class="page-title">My Complaints</h1>
+        <p class="page-subtitle">Track the status of your submitted complaints</p>
+    </div>
+
+    <div style="max-width: 700px; margin: 0 auto;">
+        {% if complaints %}
+            {% for complaint in complaints %}
+            <div class="complaint-card animate-fade-in-up" style="animation-delay: {{ loop.index * 0.1 }}s;">
+                <div class="complaint-header">
+                    <span class="complaint-name">{{ complaint.name }}</span>
+                    <span class="complaint-status {{ complaint.status|lower if complaint.status else 'pending' }}">
+                        &#x25CF; {{ complaint.status or 'Pending' }}
+                    </span>
+                </div>
+                <p class="complaint-text">{{ complaint.complaint }}</p>
+                {% if complaint.created_at %}
+                <p class="complaint-date">Submitted: {{ complaint.created_at.strftime('%B %d, %Y at %I:%M %p') }}</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty-state glass-card animate-fade-in-up">
+                <span class="empty-state-icon">&#x1F4ED;</span>
+                <p class="empty-state-text">No complaints submitted yet</p>
+                <p style="color: var(--text-muted); margin-bottom: 24px;">Your submitted complaints will appear here</p>
+                <a href="{{ url_for('home') }}" class="btn btn-outline">Go to Dashboard</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
